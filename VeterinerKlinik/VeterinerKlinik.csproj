@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+	  <NoWarn>NU1901;NU1902;NU1903;NU1904</NoWarn>
     <UserSecretsId>aspnet-VeterinerKlinik-3b0bf84e-24e6-4829-b850-b7c0249b18b5</UserSecretsId>
   </PropertyGroup>
 
@@ -14,6 +15,13 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.13" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DTOs\" />
+    <Folder Include="ApiControllers\" />
+    <Folder Include="McpTools\" />
+    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>
