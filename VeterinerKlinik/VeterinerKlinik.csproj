@@ -18,10 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="DTOs\" />
     <Folder Include="ApiControllers\" />
     <Folder Include="McpTools\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
     {
         public DbSet<Hizmet> Hizmetler { get; set; }
         public DbSet<VeterinerHizmet> VeterinerHizmetler { get; set; }
