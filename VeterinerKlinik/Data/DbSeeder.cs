@@ -70,6 +70,42 @@ namespace VeterinerKlinik.Data
                 );
                 await context.SaveChangesAsync();
             }
+
+
+
+            var kayitliVet = await userManager.FindByEmailAsync(vetEmail);
+            if (kayitliVet != null)
+            {
+                if (!context.VeterinerMusaitlikler.Any(m => m.VeterinerId == kayitliVet.Id))
+                {
+                    DayOfWeek[] haftaIci = { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+                    foreach (var gun in haftaIci)
+                    {
+                        context.VeterinerMusaitlikler.Add(new VeterinerMusaitlik
+                        {
+                            VeterinerId = kayitliVet.Id,
+                            Gun = gun,
+                            BaslangicSaati = new TimeSpan(9, 0, 0),
+                            BitisSaati = new TimeSpan(17, 0, 0)
+                        });
+                    }
+                }
+
+                if (!context.VeterinerHizmetler.Any(vh => vh.VeterinerId == kayitliVet.Id))
+                {
+                    var tumHizmetler = context.Hizmetler.ToList();
+                    foreach (var hizmet in tumHizmetler)
+                    {
+                        context.VeterinerHizmetler.Add(new VeterinerHizmet
+                        {
+                            VeterinerId = kayitliVet.Id,
+                            HizmetId = hizmet.Id
+                        });
+                    }
+                }
+
+                await context.SaveChangesAsync();
+            }
         }
 
     }
