@@ -1,0 +1,29 @@
+﻿@model IEnumerable<VeterinerKlinik.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3"">
+    <h2>Veteriner Hekimler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner Ekle</a>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Ad Soyad</th>
+            <th>E-Posta</th>
+            <th>Uzmanlık Alanı</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var vet in Model)
+        {
+            <tr>
+                <td>@vet.AdSoyad</td>
+                <td>@vet.Email</td>
+                <td>@(vet.UzmanlikAlani ?? "Belirtilmemiş")</td>
+            </tr>
+        }
+    </tbody>
+</table>

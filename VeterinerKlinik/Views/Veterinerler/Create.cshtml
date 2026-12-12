@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Yeni Veteriner Ekle";
+}
+
+<h2>Yeni Veteriner Hekim Tanımla</h2>
+<hr />
+<form asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label class="form-label">Ad Soyad</label>
+        <input type="text" name="adSoyad" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">E-Posta</label>
+        <input type="email" name="email" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Şifre</label>
+        <input type="password" name="sifre" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Uzmanlık Alanı</label>
+        <input type="text" name="uzmanlikAlani" class="form-control" placeholder="Örn: Küçük Hayvan, Egzotik Hayvan, Cerrahi vb." />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Verebildiği Hizmetler</label>
+        @foreach (var hizmet in (List<VeterinerKlinik.Models.Hizmet>)ViewBag.Hizmetler)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="seciliHizmetler" value="@hizmet.Id" id="hizmet_@hizmet.Id">
+                <label class="form-check-label" for="hizmet_@hizmet.Id">@hizmet.Ad (@hizmet.SureDakika dk)</label>
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
