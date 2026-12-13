@@ -30,7 +30,102 @@ namespace VeterinerKlinik.Controllers
             return View(hayvanlar);
         }
 
-        //hayvan detayı aşı geçmişi
+        //hayvan detayı ile aşı geçmişi
+        public async Task<IActionResult> Details(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            var hayvan = await _context.EvcilHayvanlar
+                .Include(h => h.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
 
+            if (hayvan == null) return NotFound();
+
+            return View(hayvan);
+        }
+
+        //yeni hayvan ekleme (GET)
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        //(POST) yeni hayvan
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(EvcilHayvan model)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            model.SahipId = userId;
+
+            // SahipId ve Sahip navigation property formdan gelmediği için validationdan çıkaıryoruz
+            ModelState.Remove("SahipId");
+            ModelState.Remove("Sahip");
+
+            if (ModelState.IsValid)
+            {
+                _context.EvcilHayvanlar.Add(model);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            return View(model);
+        }
+
+        //hayvan dğzenleme (GET)
+        public async Task<IActionResult> Edit(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            var hayvan = await _context.EvcilHayvanlar
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+
+            if (hayvan == null) return NotFound();
+
+            return View(hayvan);
+        }
+
+        //POST hayvan düzenleme
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, EvcilHayvan model)
+        {
+            if (id != model.Id) return NotFound();
+
+            var userId = _userManager.GetUserId(User)!;
+            var mevcutHayvan = await _context.EvcilHayvanlar
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+
+            if (mevcutHayvan == null) return NotFound();
+
+            ModelState.Remove("SahipId");
+            ModelState.Remove("Sahip");
+
+            if (ModelState.IsValid)
+            {
+                mevcutHayvan.Ad = model.Ad;
+                mevcutHayvan.Tur = model.Tur;
+                mevcutHayvan.Irk = model.Irk;
+                mevcutHayvan.DogumTarihi = model.DogumTarihi;
+                mevcutHayvan.Kilo = model.Kilo;
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(model);
+        }
+
+        //hayvan silme POST
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var hayvan = await _context.EvcilHayvanlar
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+
+            if (hayvan == null) return NotFound();
+
+            _context.EvcilHayvanlar.Remove(hayvan);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
