@@ -127,5 +127,51 @@ namespace VeterinerKlinik.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        // AŞI KAYDI İŞELMLERİ
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AsiEkle(int evcilHayvanId, string asiAdi, DateTime yapildigiTarih, DateTime? birSonrakiDozTarihi)
+        {
+            var userId = _userManager.GetUserId(User);
+            // hayvan egrçetken bu kullanıcıya mı ait?
+            var hayvan = await _context.EvcilHayvanlar
+                .FirstOrDefaultAsync(h => h.Id == evcilHayvanId && h.SahipId == userId);
+
+            if (hayvan == null) return NotFound();
+
+            if (!string.IsNullOrWhiteSpace(asiAdi))
+            {
+                var yeniAsi = new AsiKaydi
+                {
+                    EvcilHayvanId = evcilHayvanId,
+                    AsiAdi = asiAdi,
+                    YapildigiTarih = yapildigiTarih,
+                    BirSonrakiDozTarihi = birSonrakiDozTarihi
+                };
+                _context.AsiKayitlari.Add(yeniAsi);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Details), new { id = evcilHayvanId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AsiSil(int asiId, int evcilHayvanId)
+        {
+            var userId = _userManager.GetUserId(User);
+            var asi = await _context.AsiKayitlari
+                .Include(a => a.EvcilHayvan)
+                .FirstOrDefaultAsync(a => a.Id == asiId && a.EvcilHayvan.SahipId == userId);
+
+            if (asi == null) return NotFound();
+
+            _context.AsiKayitlari.Remove(asi);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id = evcilHayvanId });
+        }
     }
 }
