@@ -20,28 +20,42 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            </li>
 
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hizmetler" asp-action="Index">Hizmet Yönetimi</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Veterinerler" asp-action="Index">Veteriner Yönetimi</a>
-                            </li>
-                        }
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
-                            </li>
-                        }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Hizmetler" asp-action="Index">Hizmet Yönetimi</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Veterinerler" asp-action="Index">Veteriner Yönetimi</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Veteriner"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-primary fw-bold" asp-controller="Randevular" asp-action="Index">Veteriner Randevu Paneli</a>
+                                </li>
+                            }
+                            else if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+                                </li>
+                            }
+                        </ul>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

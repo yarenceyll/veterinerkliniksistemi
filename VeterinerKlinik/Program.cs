@@ -32,8 +32,7 @@ var app = builder.Build();
 // uyg. her başlatıldığında Seed Data çalışsın
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-    await DbSeeder.SeedRolesAndAdminAsync(services);
+    await DbSeeder.SeedRolesAndAdminAsync(scope.ServiceProvider);
 }
 
 // Configure the HTTP request pipeline.

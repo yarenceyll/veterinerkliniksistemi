@@ -1,0 +1,24 @@
+﻿@model VeterinerKlinik.Models.Randevu
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<h2>Muayene Notu ve Tamamlama</h2>
+<hr />
+<div class="card mb-3 col-md-6">
+    <div class="card-body">
+        <p class="mb-1"><strong>Evcil Hayvan:</strong> @Model.EvcilHayvan.Ad (@Model.EvcilHayvan.Tur)</p>
+        <p class="mb-1"><strong>Hizmet:</strong> @Model.Hizmet.Ad</p>
+        <p class="mb-0"><strong>Tarih:</strong> @Model.RandevuBaslangic.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+</div>
+
+<form asp-action="MuayeneNotu" method="post" class="col-md-6">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="mb-3">
+        <label class="form-label">Hekim Muayene Notu</label>
+        <textarea name="muayeneNotu" class="form-control" rows="5" required>@Model.MuayeneNotu</textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Kaydet ve Tamamla</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

@@ -89,5 +89,41 @@ namespace VeterinerKlinik.Controllers
             ViewBag.Hizmetler = _context.Hizmetler.ToList();
             return View();
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var vet = await _userManager.FindByIdAsync(id);
+            if (vet == null)
+                return NotFound();
+
+            //hekime ait randevu kaydı varsa silmeyi engelle
+            bool randevusuVar = await _context.Randevular.AnyAsync(r => r.VeterinerId == id);
+            if (randevusuVar)
+            {
+                TempData["Hata"] = "Bu veterinere ait randevu kayıtları bulunduğu için silinemez.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            //hekimin ilişkili hizmet ve müsaitlik kayıtlarını temizle
+            var hizmetIliskileri = _context.VeterinerHizmetler.Where(vh => vh.VeterinerId == id);
+            _context.VeterinerHizmetler.RemoveRange(hizmetIliskileri);
+
+            var musaitlikler = _context.VeterinerMusaitlikler.Where(m => m.VeterinerId == id);
+            _context.VeterinerMusaitlikler.RemoveRange(musaitlikler);
+
+            await _context.SaveChangesAsync();
+
+            // kullanıcıyı sistemden sil
+            var result = await _userManager.DeleteAsync(vet);
+            if (result.Succeeded)
+                TempData["Basari"] = "Veteriner hekim başarıyla silindi.";
+            else
+                TempData["Hata"] = "Silme işlemi sırasında bir hata oluştu.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
     }
 }

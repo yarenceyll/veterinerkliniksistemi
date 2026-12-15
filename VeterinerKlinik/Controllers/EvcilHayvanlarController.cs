@@ -25,7 +25,7 @@ namespace VeterinerKlinik.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var hayvanlar = await _context.EvcilHayvanlar
-                .Where(h => h.SahipId == userId)
+                .Where(h => h.SahipId == userId || User.IsInRole("Admin"))
                 .ToListAsync();
             return View(hayvanlar);
         }
@@ -36,7 +36,7 @@ namespace VeterinerKlinik.Controllers
             var userId = _userManager.GetUserId(User);
             var hayvan = await _context.EvcilHayvanlar
                 .Include(h => h.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
-                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId || User.IsInRole("Admin"));
 
             if (hayvan == null) return NotFound();
 
@@ -75,7 +75,7 @@ namespace VeterinerKlinik.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var hayvan = await _context.EvcilHayvanlar
-                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId || User.IsInRole("Admin"));
 
             if (hayvan == null) return NotFound();
 
@@ -91,7 +91,7 @@ namespace VeterinerKlinik.Controllers
 
             var userId = _userManager.GetUserId(User)!;
             var mevcutHayvan = await _context.EvcilHayvanlar
-                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId || User.IsInRole("Admin"));
 
             if (mevcutHayvan == null) return NotFound();
 
@@ -119,7 +119,7 @@ namespace VeterinerKlinik.Controllers
         {
             var userId = _userManager.GetUserId(User)!;
             var hayvan = await _context.EvcilHayvanlar
-                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId);
+                .FirstOrDefaultAsync(h => h.Id == id && h.SahipId == userId || User.IsInRole("Admin"));
 
             if (hayvan == null) return NotFound();
 
@@ -137,7 +137,7 @@ namespace VeterinerKlinik.Controllers
             var userId = _userManager.GetUserId(User);
             // hayvan egrçetken bu kullanıcıya mı ait?
             var hayvan = await _context.EvcilHayvanlar
-                .FirstOrDefaultAsync(h => h.Id == evcilHayvanId && h.SahipId == userId);
+                .FirstOrDefaultAsync(h => h.Id == evcilHayvanId && h.SahipId == userId || User.IsInRole("Admin"));
 
             if (hayvan == null) return NotFound();
 
@@ -164,7 +164,7 @@ namespace VeterinerKlinik.Controllers
             var userId = _userManager.GetUserId(User);
             var asi = await _context.AsiKayitlari
                 .Include(a => a.EvcilHayvan)
-                .FirstOrDefaultAsync(a => a.Id == asiId && a.EvcilHayvan.SahipId == userId);
+                .FirstOrDefaultAsync(a => a.Id == asiId && a.EvcilHayvan.SahipId == userId || User.IsInRole("Admin"));
 
             if (asi == null) return NotFound();
 

@@ -49,15 +49,17 @@ namespace VeterinerKlinik.Data
                 {
                     UserName = vetEmail,
                     Email = vetEmail,
-                    AdSoyad = "Dr. Tuğçe Özkal",
+                    AdSoyad = "Dr. Yaren Ceylan",
                     UzmanlikAlani = "Küçük Hayvan ve Cerrahi",
                     EmailConfirmed = true
                 };
-                var result = await userManager.CreateAsync(vetUser, "sau");
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(vetUser, "Veteriner");
-                }
+                await userManager.CreateAsync(vetUser, "sau");
+            }
+
+            // Kullanıcı zaten varsa bile Veteriner rolünde olduğundan emin ol
+            if (!await userManager.IsInRoleAsync(vetUser, "Veteriner"))
+            {
+                await userManager.AddToRoleAsync(vetUser, "Veteriner");
             }
 
             //örnek hizmetler

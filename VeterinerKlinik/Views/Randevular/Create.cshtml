@@ -1,0 +1,115 @@
+﻿@using VeterinerKlinik.Models
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hayvanlar = (List<EvcilHayvan>)ViewBag.Hayvanlar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+}
+
+<h2>Yeni Randevu Al</h2>
+<hr />
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@if (!hayvanlar.Any())
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce en az bir evcil hayvan eklemelisiniz.
+        <a asp-controller="EvcilHayvanlar" asp-action="Create" class="btn btn-sm btn-primary ms-2">Evcil Hayvan Ekle</a>
+    </div>
+}
+else
+{
+    <form asp-action="Create" method="post" id="randevuForm" class="col-md-7">
+        <div class="mb-3">
+            <label class="form-label">Evcil Hayvanınız</label>
+            <select name="evcilHayvanId" class="form-select" required>
+                <option value="">-- Hayvan Seçiniz --</option>
+                @foreach (var h in hayvanlar)
+                {
+                    <option value="@h.Id">@h.Ad (@h.Tur)</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Hizmet Seçiniz</label>
+            <select id="hizmetSelect" name="hizmetId" class="form-select" required>
+                <option value="">-- Hizmet Seçiniz --</option>
+                @foreach (var h in hizmetler)
+                {
+                    <option value="@h.Id">@h.Ad - @h.SureDakika dk (@h.Ucret.ToString("C2"))</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tarih Seçiniz</label>
+            <input type="date" id="tarihInput" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <div class="mb-3">
+            <button type="button" id="saatleriGetirBtn" class="btn btn-outline-primary">Uygun Hekim ve Saatleri Listele</button>
+        </div>
+
+        <div id="uygunSaatlerAlani" class="mb-3"></div>
+
+        <!-- Seçilen slottan doldurulacak gizli alanlar -->
+        <input type="hidden" name="veterinerId" id="seciliVeterinerId" required />
+        <input type="hidden" name="baslangicZamani" id="seciliBaslangicZamani" required />
+
+        <button type="submit" id="kaydetBtn" class="btn btn-success" disabled>Randevu Talebi Oluştur</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#saatleriGetirBtn').click(function () {
+                var hizmetId = $('#hizmetSelect').val();
+                var tarih = $('#tarihInput').val();
+
+                if (!hizmetId || !tarih) {
+                    alert("Lütfen önce hizmet ve tarih seçiniz.");
+                    return;
+                }
+
+                $('#uygunSaatlerAlani').html('<div class="text-muted">Uygun saatler sorgulanıyor...</div>');
+                $('#kaydetBtn').prop('disabled', true);
+                $('#seciliVeterinerId').val('');
+                $('#seciliBaslangicZamani').val('');
+
+                $.get('/Randevular/UygunSaatler', { hizmetId: hizmetId, tarih: tarih }, function (data) {
+                    if (!data || data.length === 0) {
+                        $('#uygunSaatlerAlani').html(
+                            '<div class="alert alert-warning">Seçilen tarih ve hizmet için uygun hekim/saat bulunamadı. (Hekimler haftaiçi 09:00-17:00 çalışmaktadır.)</div>'
+                        );
+                        return;
+                    }
+
+                    var html = '<label class="form-label fw-bold">Uygun Saat Seçiniz:</label><div class="list-group">';
+                    data.forEach(function (slot, index) {
+                        html += `
+                                    <label class="list-group-item list-group-item-action">
+                                        <input class="form-check-input me-2 slot-radio" type="radio" name="slotSecimi"
+                                               data-vet="${slot.veterinerId}" data-baslangic="${slot.baslangic}">
+                                        <strong>${slot.saatAraligi}</strong> — ${slot.veterinerAdSoyad}
+                                        <span class="text-muted">(${slot.uzmanlikAlani ?? 'Veteriner Hekim'})</span>
+                                    </label>`;
+                    });
+                    html += '</div>';
+                    $('#uygunSaatlerAlani').html(html);
+                });
+            });
+
+            $(document).on('change', '.slot-radio', function () {
+                $('#seciliVeterinerId').val($(this).data('vet'));
+                $('#seciliBaslangicZamani').val($(this).data('baslangic'));
+                $('#kaydetBtn').prop('disabled', false);
+            });
+        });
+    </script>
+}
