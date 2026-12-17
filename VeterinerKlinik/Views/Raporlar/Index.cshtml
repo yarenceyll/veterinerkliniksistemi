@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Klinik Raporları (REST API)";
+}
+
+<h2 class="mb-3">Klinik Raporları <small class="text-muted fs-6">(REST API &amp; LINQ)</small></h2>
+<hr />
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h4>Hizmet Bazlı Randevu ve Ciro Raporu</h4>
+        <table class="table table-bordered table-striped" id="ciroTablosu">
+            <thead class="table-dark">
+                <tr>
+                    <th>Hizmet Adı</th>
+                    <th>Toplam Randevu</th>
+                    <th>Onaylı / Tamamlanan</th>
+                    <th>Toplam Ciro (₺)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="4" class="text-center text-muted">Veriler API'den yükleniyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h4>Veteriner Hekim Filtreleme (API Sorgusu)</h4>
+        <div class="input-group mb-3" style="max-width: 450px;">
+            <input type="text" id="uzmanlikInput" class="form-control" placeholder="Uzmanlık ara (örn: Cerrahi, Küçük Hayvan)..." />
+            <button class="btn btn-primary" id="vetFiltreleBtn" type="button">Filtrele</button>
+        </div>
+
+        <table class="table table-bordered" id="vetTablosu">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>E-Posta</th>
+                    <th>Uzmanlık Alanı</th>
+                    <th>Verebildiği Hizmetler</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="4" class="text-center text-muted">Yükleniyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function ciroRaporuYukle() {
+            const resp = await fetch('/api/klinik/rapor/ciro');
+            const data = await resp.json();
+            const tbody = document.querySelector('#ciroTablosu tbody');
+
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">Henüz randevu verisi bulunmuyor.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td><strong>${item.hizmetAdi}</strong></td>
+                    <td>${item.toplamRandevuSayisi}</td>
+                    <td>${item.onayliVeyaTamamlananSayisi}</td>
+                    <td>${item.toplamCiro.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function veterinerleriYukle(uzmanlik = '') {
+            const url = uzmanlik
+                ? `/api/klinik/veterinerler?uzmanlik=${encodeURIComponent(uzmanlik)}`
+                : '/api/klinik/veterinerler';
+
+            const resp = await fetch(url);
+            const data = await resp.json();
+            const tbody = document.querySelector('#vetTablosu tbody');
+
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">Eşleşen veteriner bulunamadı.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(v => `
+                <tr>
+                    <td>${v.adSoyad}</td>
+                    <td>${v.email}</td>
+                    <td>${v.uzmanlikAlani ?? '-'}</td>
+                    <td>${v.verebildigiHizmetler.join(', ') || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ciroRaporuYukle();
+            veterinerleriYukle();
+
+            document.getElementById('vetFiltreleBtn').addEventListener('click', () => {
+                const val = document.getElementById('uzmanlikInput').value;
+                veterinerleriYukle(val);
+            });
+        });
+    </script>
+}

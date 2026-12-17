@@ -25,6 +25,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.AddScoped<VeterinerKlinik.Services.IRandevuService, VeterinerKlinik.Services.RandevuService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IAsiService, VeterinerKlinik.Services.AsiService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IRaporService, VeterinerKlinik.Services.RaporService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -55,6 +56,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
