@@ -1,2 +1,27 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // jQuery Validation hem virgül (0,1) hem nokta (0.1) kabul etsin
+    $.validator.methods.number = function (value, element) {
+        return this.optional(element) || /^-?\d+(?:[.,]\d+)?$/.test(value.trim());
+    };
+
+    $.validator.methods.range = function (value, element, param) {
+        var val = parseFloat(value.replace(",", "."));
+        var min = parseFloat(String(param[0]).replace(",", "."));
+        var max = parseFloat(String(param[1]).replace(",", "."));
+        return this.optional(element) || (val >= min && val <= max);
+    };
+
+    // Form geçerliyken gönderilmeden önce ayracı sunucunun kültürüne göre eşitle
+    $(document).on("submit", "form", function () {
+        if (typeof $(this).valid === "function" && !$(this).valid()) {
+            return;
+        }
+        var decSep = '@System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator';
+        $(this).find('input[inputmode="decimal"]').each(function () {
+            var val = $(this).val().trim();
+            $(this).val(decSep === "," ? val.replace(".", ",") : val.replace(",", "."));
+        });
+    });
+</script>

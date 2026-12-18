@@ -157,6 +157,45 @@ namespace VeterinerKlinik.Controllers
             return RedirectToAction(nameof(Details), new { id = evcilHayvanId });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> AsiDuzenle(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            var asi = await _context.AsiKayitlari
+                .Include(a => a.EvcilHayvan)
+                .FirstOrDefaultAsync(a => a.Id == id && (a.EvcilHayvan.SahipId == userId || User.IsInRole("Admin")));
+
+            if (asi == null) return NotFound();
+            return View(asi);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AsiDuzenle(int id, AsiKaydi model)
+        {
+            if (id != model.Id) return BadRequest();
+
+            var userId = _userManager.GetUserId(User);
+            var mevcutAsi = await _context.AsiKayitlari
+                .Include(a => a.EvcilHayvan)
+                .FirstOrDefaultAsync(a => a.Id == id && (a.EvcilHayvan.SahipId == userId || User.IsInRole("Admin")));
+
+            if (mevcutAsi == null) return NotFound();
+
+            // Navigasyon özelliği doğrulama hatasına yol açmasın
+            ModelState.Remove(nameof(AsiKaydi.EvcilHayvan));
+            if (!ModelState.IsValid)
+                return View(model);
+
+            mevcutAsi.AsiAdi = model.AsiAdi;
+            mevcutAsi.YapildigiTarih = model.YapildigiTarih;
+            mevcutAsi.BirSonrakiDozTarihi = model.BirSonrakiDozTarihi;
+
+            await _context.SaveChangesAsync();
+            TempData["Basari"] = "Aşı kaydı güncellendi.";
+            return RedirectToAction(nameof(Details), new { id = mevcutAsi.EvcilHayvanId });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AsiSil(int asiId, int evcilHayvanId)

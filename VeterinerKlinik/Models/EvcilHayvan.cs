@@ -21,7 +21,7 @@ namespace VeterinerKlinik.Models
         [DataType(DataType.Date)]
         public DateTime DogumTarihi { get; set; }
 
-        [Range(0.01, 200, ErrorMessage = "Geçerli bir kilo giriniz.")]
+        [Range(0.01, 500, ErrorMessage = "Geçerli bir kilo giriniz.")]
         public double Kilo { get; set; }
 
         public string? FotografYolu { get; set; }

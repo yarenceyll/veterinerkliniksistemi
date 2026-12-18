@@ -49,7 +49,7 @@ namespace VeterinerKlinik.Data
                 {
                     UserName = vetEmail,
                     Email = vetEmail,
-                    AdSoyad = "Dr. Yaren Ceylan",
+                    AdSoyad = "Dr. Tuğçe Özkal",
                     UzmanlikAlani = "Küçük Hayvan ve Cerrahi",
                     EmailConfirmed = true
                 };

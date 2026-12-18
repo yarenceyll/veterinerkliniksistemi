@@ -28,6 +28,11 @@ builder.Services.AddScoped<VeterinerKlinik.Services.IAsiService, VeterinerKlinik
 builder.Services.AddScoped<VeterinerKlinik.Services.IRaporService, VeterinerKlinik.Services.RaporService>();
 builder.Services.AddControllersWithViews();
 
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 // uyg. her başlatıldığında Seed Data çalışsın
@@ -57,6 +62,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllers();
+app.MapMcp("/mcp");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

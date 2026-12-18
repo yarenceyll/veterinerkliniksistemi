@@ -23,7 +23,7 @@
             <th>Ad Soyad</th>
             <th>E-Posta</th>
             <th>Uzmanlık Alanı</th>
-            <th style="width: 120px;">İşlemler</th>
+            <th style="width: 170px;">İşlemler</th>
         </tr>
     </thead>
     <tbody>
@@ -34,7 +34,9 @@
                 <td>@vet.Email</td>
                 <td>@(vet.UzmanlikAlani ?? "Belirtilmemiş")</td>
                 <td>
-                    <form asp-action="Delete" asp-route-id="@vet.Id" method="post" onsubmit="return confirm('@vet.AdSoyad isimli veterineri silmek istediğinize emin misiniz?');">
+                    <a asp-action="Edit" asp-route-id="@vet.Id" class="btn btn-sm btn-warning me-1">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@vet.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('@vet.AdSoyad isimli veterineri silmek istediğinize emin misiniz?');">
                         <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                     </form>
                 </td>

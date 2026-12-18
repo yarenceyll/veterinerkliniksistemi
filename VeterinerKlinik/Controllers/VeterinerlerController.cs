@@ -90,6 +90,77 @@ namespace VeterinerKlinik.Controllers
             return View();
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(string id)
+        {
+            var vet = await _userManager.FindByIdAsync(id);
+            if (vet == null) return NotFound();
+
+            var seciliHizmetIds = await _context.VeterinerHizmetler
+                .Where(vh => vh.VeterinerId == id)
+                .Select(vh => vh.HizmetId)
+                .ToListAsync();
+
+            ViewBag.Hizmetler = await _context.Hizmetler.ToListAsync();
+
+            var model = new VeterinerKlinik.DTOs.VeterinerEditViewModel
+            {
+                Id = vet.Id,
+                AdSoyad = vet.AdSoyad,
+                UzmanlikAlani = vet.UzmanlikAlani,
+                SeciliHizmetIds = seciliHizmetIds
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(string id, VeterinerKlinik.DTOs.VeterinerEditViewModel model)
+        {
+            if (id != model.Id) return BadRequest();
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Hizmetler = await _context.Hizmetler.ToListAsync();
+                return View(model);
+            }
+
+            var vet = await _userManager.FindByIdAsync(id);
+            if (vet == null) return NotFound();
+
+            vet.AdSoyad = model.AdSoyad;
+            vet.UzmanlikAlani = model.UzmanlikAlani;
+            var updateResult = await _userManager.UpdateAsync(vet);
+
+            if (!updateResult.Succeeded)
+            {
+                foreach (var err in updateResult.Errors)
+                    ModelState.AddModelError(string.Empty, err.Description);
+                ViewBag.Hizmetler = await _context.Hizmetler.ToListAsync();
+                return View(model);
+            }
+
+            // Verebildiği hizmetleri güncelle
+            var mevcutIliskiler = _context.VeterinerHizmetler.Where(vh => vh.VeterinerId == id);
+            _context.VeterinerHizmetler.RemoveRange(mevcutIliskiler);
+
+            if (model.SeciliHizmetIds != null && model.SeciliHizmetIds.Any())
+            {
+                foreach (var hizmetId in model.SeciliHizmetIds.Distinct())
+                {
+                    _context.VeterinerHizmetler.Add(new VeterinerHizmet
+                    {
+                        VeterinerId = id,
+                        HizmetId = hizmetId
+                    });
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["Basari"] = "Veteriner bilgileri güncellendi.";
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)

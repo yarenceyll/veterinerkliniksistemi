@@ -181,20 +181,20 @@ namespace VeterinerKlinik.Controllers
             var userId = _userManager.GetUserId(User);
             var randevu = await _context.Randevular
                 .Include(r => r.EvcilHayvan)
-                .FirstOrDefaultAsync(r => r.Id == id);
+                .FirstOrDefaultAsync(r => r.Id == id && (r.EvcilHayvan.SahipId == userId || User.IsInRole("Admin")));
 
             if (randevu == null) return NotFound();
 
-            bool adminMi = User.IsInRole("Admin");
-            bool sahibiMi = randevu.EvcilHayvan.SahipId == userId;
-
-            if (!adminMi && !sahibiMi)
-                return Forbid();
+            //üye yalnızca Bekliyor durumundaki randevusunu silebilsin
+            if (!User.IsInRole("Admin") && randevu.Durum != RandevuDurumu.Bekliyor)
+            {
+                TempData["Hata"] = "Yalnızca beklemede olan randevular iptal edilebilir.";
+                return RedirectToAction(nameof(Index));
+            }
 
             _context.Randevular.Remove(randevu);
             await _context.SaveChangesAsync();
-
-            TempData["Basari"] = "Randevu silindi.";
+            TempData["Basari"] = "Randevu başarıyla iptal edildi.";
             return RedirectToAction(nameof(Index));
         }
     }

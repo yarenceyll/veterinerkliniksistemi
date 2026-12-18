@@ -8,6 +8,11 @@
     <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
 </div>
 
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
 <div class="card mb-4">
     <div class="card-body">
         <strong>Irk:</strong> @(Model.Irk ?? "-") |
@@ -25,13 +30,13 @@
         }
         else
         {
-            <table class="table table-bordered">
+            <table class="table table-bordered align-middle">
                 <thead class="table-light">
                     <tr>
                         <th>Aşı Adı</th>
                         <th>Yapıldığı Tarih</th>
                         <th>Sonraki Doz</th>
-                        <th></th>
+                        <th style="width: 150px;">İşlemler</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -42,7 +47,9 @@
                             <td>@asi.YapildigiTarih.ToShortDateString()</td>
                             <td>@(asi.BirSonrakiDozTarihi?.ToShortDateString() ?? "-")</td>
                             <td>
-                                <form asp-action="AsiSil" method="post" class="d-inline">
+                                <a asp-action="AsiDuzenle" asp-route-id="@asi.Id" class="btn btn-sm btn-warning me-1">Düzenle</a>
+                                <form asp-action="AsiSil" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
                                     <input type="hidden" name="asiId" value="@asi.Id" />
                                     <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
                                     <button type="submit" class="btn btn-sm btn-danger">Sil</button>

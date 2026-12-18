@@ -30,7 +30,8 @@
             </div>
             <div class="mb-3">
                 <label asp-for="Kilo" class="form-label">Kilo (kg)</label>
-                <input asp-for="Kilo" class="form-control" type="number" step="0.1" />
+                <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control" placeholder="Örn: 0,1 (100 gram)" />
+                <div class="form-text">Gram cinsinden giriş için ondalıklı yazabilirsiniz (örnek: 100 g = 0,1 kg, 250 g = 0,25 kg).</div>
                 <span asp-validation-for="Kilo" class="text-danger"></span>
             </div>
             <button type="submit" class="btn btn-success">Kaydet</button>
