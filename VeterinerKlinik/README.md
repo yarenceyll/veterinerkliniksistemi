@@ -277,9 +277,9 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketi aracılığıyla **`/mcp`** u
 
 | Ekran | Görsel |
 | :--- | :--- |
-| **Admin – Hizmet ve Veteriner Yönetimi** | ![Admin Paneli](docs/images/admin-panel.png) |
-| **Üye – Evcil Hayvan & Aşı Takvimi** | ![Evcil Hayvan ve Aşılar](docs/images/evcil-hayvanlar.png) |
-| **Üye – Dinamik Slot Seçimli Randevu Alma** | ![Randevu Alma](docs/images/randevu-alma.png) |
-| **Veteriner – Randevu Onay ve Muayene Notu** | ![Veteriner Paneli](docs/images/veteriner-panel.png) |
-| **Admin – REST API Tabanlı Ciro ve Filtreleme Raporları** | ![Raporlar API](docs/images/raporlar-api.png) |
-| **Yapay Zekâ – MCP Inspector Canlı Tool Çağrısı** | ![MCP Inspector](docs/images/mcp-inspector.png) |
+| **Admin – Hizmet ve Veteriner Yönetimi** | ![Admin Paneli](VeterinerKlinik/docs/images/admin-panel.png) |
+| **Üye – Evcil Hayvan & Aşı Takvimi** | ![Evcil Hayvan ve Aşılar](VeterinerKlinik/docs/images/evcil-hayvanlar.png) |
+| **Üye – Dinamik Slot Seçimli Randevu Alma** | ![Randevu Alma](VeterinerKlinik/docs/images/randevu-alma.png) |
+| **Veteriner – Randevu Onay ve Muayene Notu** | ![Veteriner Paneli](VeterinerKlinik/docs/images/veteriner-panel.png) |
+| **Admin – REST API Tabanlı Ciro ve Filtreleme Raporları** | ![Raporlar API](VeterinerKlinik/docs/images/raporlar-api.png) |
+| **Yapay Zekâ – MCP Inspector Canlı Tool Çağrısı** | ![MCP Inspector](VeterinerKlinik/docs/images/mcp-inspector.png) |
